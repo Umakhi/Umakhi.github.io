@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VR Apartment · 0.1.0</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#211d1b;color:white;font:14px "Segoe UI",sans-serif;overflow:hidden;user-select:none}canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#hud{pointer-events:none;position:fixed;inset:0;--pad:clamp(12px,2vw,28px)}
+header,.tools,.brand,.hint,#target,.keys,button,.key{display:flex;align-items:center}header{justify-content:space-between;position:absolute;inset:var(--pad) var(--pad) auto}
+.brand,.tools,.hint,#target,dialog,#notice{background:rgba(24,24,29,.79);border:1px solid #ffffff29;border-radius:15px;box-shadow:0 5px 22px #17131326;backdrop-filter:blur(15px)}
+.brand{gap:11px;padding:11px 15px;font-size:16px;font-weight:600;letter-spacing:-.25px}.brand small{color:#d6d4d1;font:12px Consolas,monospace;letter-spacing:0}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.brand svg{color:#ffcb87;width:24px;height:24px}
+.tools{pointer-events:auto;gap:3px;padding:4px}button{height:38px;min-width:39px;justify-content:center;gap:8px;color:inherit;background:none;border:0;border-radius:11px;font:inherit;cursor:pointer}button:hover{background:#ffffff21}#light.active{color:#ffd18a;background:#ffc77220}#vr{padding:0 13px;background:#f4d099;color:#362714;font-weight:600}
+.hint,#target,#notice{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:95vw}
+.hint{bottom:var(--pad);padding:13px 18px;gap:20px;font-size:13px;transition:opacity .5s}.keys{gap:7px}
+.key{display:inline-flex;justify-content:center;min-width:23px;padding:3px 6px;border:1px solid #ffffff57;box-shadow:0 1px #ffffff6b;border-radius:5px;font:600 12px "Segoe UI",sans-serif;letter-spacing:1px}
+#dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;width:5px;height:5px;border-radius:50%;box-shadow:0 0 4px #000}
+#target{top:calc(50% + 22px);padding:9px 13px;gap:9px}#notice{bottom:100px;padding:12px 16px;text-align:center}dialog{color:white;width:min(410px,92vw);padding:24px;line-height:1.5;background:#222127f5}dialog::backdrop{background:#16141955}h2{margin:0 0 18px;font-size:21px}dialog button{float:right;font-size:24px;margin:-7px -7px 0 0}b{color:#ffce91}p{margin-bottom:0}#status{color:#c5c2c1;font-size:13px}[hidden]{display:none!important}
+@media(max-width:720px){.brand small,.hint .desktop{display:none}.brand{padding:11px 9px;font-size:14px;gap:6px}.tools{gap:0}.tools button{min-width:33px}.hint{font-size:12px;gap:8px}#vr svg{display:none}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Интерактивная комната"></canvas>
+<div id="hud">
+<header>
+<div class="brand"><svg viewBox="0 0 24 24"><path d="M12 2 2.5 7.3v10L12 22l9.5-4.7v-10L12 2Zm0 20V12m-9.5-4.7L12 12l9.5-4.7M7.3 9.7l9.5-5.1M17 19.5v-5.9L21.5 11"/></svg>VR Apartment<small>0.1.0</small></div>
+<div class="tools">
+<button id="vr" hidden><svg viewBox="0 0 24 24"><path d="M5 6h14q3 0 3 3v7q0 3-4 2l-4-3q-2-2-4 0l-4 3q-4 1-4-2V9q0-3 3-3Z"/></svg>Войти в VR</button>
+<button id="light" title="Свет (L)" aria-label="Свет"><svg viewBox="0 0 24 24"><path d="M9 17q0-2-2-4a7 7 0 1 1 10 0q-2 2-2 4ZM9 20h6m-5 2h4"/></svg></button>
+<button id="reset" title="Вернуться в начало (R)" aria-label="Сброс"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
+<button id="info" title="Управление (H)" aria-label="Помощь"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3h.01"/></svg></button>
+</div>
+</header>
+<div id="dot"></div><div id="target" hidden><span class="key">E</span><span></span></div>
+<div id="notice">Загружаем комнату…</div>
+<div class="hint"><span class="keys"><span class="key">W A S D</span> Ходьба</span><span class="keys desktop"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>Обзор с зажатой кнопкой</span><span class="keys"><span class="key">E</span> Действие</span><span class="keys desktop"><span class="key">H</span> Подсказки</span></div>
+</div>
+<dialog><button aria-label="Закрыть">×</button><h2>Управление</h2>
+<p>Удерживайте левую кнопку мыши и двигайте мышью для обзора. Двойной щелчок включает свободный обзор, <b>Esc</b> освобождает курсор.</p>
+<p><b>W A S D</b> или стрелки для ходьбы. Наведите точку на дверь, выключатель или две крайние створки шкафа со стороны тумбы и нажмите <b>E</b>. Можно щёлкнуть по предмету вблизи.</p>
+<p><b>L</b> переключает свет, <b>R</b> возвращает в начало. Клавиши <b>1 – 4</b> переносят к проходу, окну, двери и шкафу. <b>H</b> открывает и закрывает справку.</p>
+<p id="status"></p>
+</dialog>
+<script type="module" src="./app.js"></script>
+</body></html>
